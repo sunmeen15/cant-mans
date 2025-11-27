@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5 CANT MANS Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        /* Custom CSS to replace Framer Motion for this preview */
+        .fade-out {
+            opacity: 0;
+            transition: opacity 1s ease-out;
+            pointer-events: none;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-900">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Icon for clarity on mobile (added for visual guide)
+        const ArrowRightIcon = (props) => (
+            <svg {...props} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3" />
+            </svg>
+        );
+
+        function GroupPortfolio() {
+            const [showLogo, setShowLogo] = useState(false);
+            const [introVisible, setIntroVisible] = useState(true);
+            const [theme, setTheme] = useState("dark");
+            const [activeContactDropdown, setActiveContactDropdown] = useState(false);
+            const [askDropdown, setAskDropdown] = useState(false);
+            const [contactDropdown, setContactDropdown] = useState(false);
+            const sectionRefs = useRef({});
+
+            useEffect(() => {
+                const timer = setTimeout(() => {
+                    setShowLogo(true);
+                    // Shorter fade-out time for a snappier feel on mobile
+                    setTimeout(() => setIntroVisible(false), 700); 
+                }, 1500); // Reduced initial delay for faster start
+                return () => clearTimeout(timer);
+            }, []);
+
+            useEffect(() => {
+                const handleClickOutside = (e) => {
+                    if (!e.target.closest('.dropdown-area')) {
+                        setActiveContactDropdown(false);
+                        setAskDropdown(false);
+                        setContactDropdown(false);
+                    }
+                };
+                document.addEventListener('click', handleClickOutside);
+                return () => document.removeEventListener('click', handleClickOutside);
+            }, []);
+
+            // Original Member Data
+            const members = [
+                { name: "Aurnib", intro: "AC Mistiri", fullInfo: "This is Aurnib's detailed bio.", placeholder: "A", image: "https://i.imgur.com/NHYAkBV.png" },
+                { name: "Fahad", intro: "The Guy With Bike", fullInfo: "This is Fahad's detailed bio.", placeholder: "F", image: "https://i.imgur.com/KnDaKDQ.png" },
+                { name: "Sunmeen", intro: "Flexiloader", fullInfo: "This is Sunmeen's detailed bio.", placeholder: "S", image: "https://i.imgur.com/ukSqoi2.png" },
+                { name: "Rono", intro: "Shomokami", fullInfo: "This is Rono's detailed bio.", placeholder: "R", image: "https://i.imgur.com/61OGQ4H.png" },
+                { name: "Bishal", intro: "Kala", fullInfo: "This is Bishal's detailed bio.", placeholder: "B", image: "https://i.imgur.com/npOWj2X.png" },
+            ];
+
+            // Theme Logic: Glassy Dark vs. Clean Light
+            const isDark = theme === "dark";
+
+            const bgClass = isDark
+                ? "bg-gradient-to-br from-gray-900 to-slate-950 text-white" 
+                : "bg-gradient-to-br from-gray-50 to-white text-gray-900";   
+            
+            const navBarClass = isDark
+                ? "bg-white/5 border-b border-white/20 text-white"
+                : "bg-gray-100/80 border-b border-gray-300 text-gray-800";
+            
+            const cardClass = isDark
+                ? "bg-white/5 border border-white/10 shadow-2xl hover:border-blue-400/50"
+                : "bg-white/80 border border-gray-200 shadow-lg hover:shadow-xl hover:border-blue-500/50";
+            
+            const dropdownBgClass = isDark
+                ? "bg-gray-800/95 border border-gray-700 text-white"
+                : "bg-white border border-gray-300 shadow-xl text-gray-800";
+            
+            const dropdownHoverClass = isDark
+                ? "hover:bg-blue-600/50"
+                : "hover:bg-blue-100";
+            
+            const accentTextClass = isDark ? "text-blue-400" : "text-blue-600";
+
+
+            const scrollToMember = (name) => {
+                sectionRefs.current[name]?.scrollIntoView({ behavior: 'smooth' });
+                setActiveContactDropdown(false);
+                setAskDropdown(false);
+                setContactDropdown(false);
+            };
+
+            const scrollToTop = () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            return (
+                <div className={`w-full min-h-screen overflow-auto font-sans transition-colors duration-500 ${bgClass}`}> 
+                    
+                    {/* Navbar */}
+                    <div className={`fixed top-0 left-0 w-full h-16 backdrop-blur-xl flex items-center justify-between px-4 md:px-10 z-50 transition ${navBarClass}`}>
+                        <div className={`text-xl md:text-2xl font-bold tracking-wider cursor-pointer transition-colors duration-300 ${isDark ? 'text-white hover:text-blue-400' : 'text-gray-900 hover:text-blue-600'}`} onClick={scrollToTop}>
+                            5 CANT MANS
+                        </div>
+
+                        <div className="space-x-4 md:space-x-10 text-base md:text-lg hidden md:flex relative dropdown-area">
+                            <button onClick={scrollToTop} className="hover:opacity-70 transition-opacity">Home</button>
+                            
+                            {/* Info Dropdown */}
+                            <div className="relative">
+                                <button onClick={() => { setActiveContactDropdown(!activeContactDropdown); setAskDropdown(false); setContactDropdown(false); }} className="hover:opacity-70 transition-opacity">Info</button>
+                                {activeContactDropdown && (
+                                    <div className={`absolute top-full left-0 ${dropdownBgClass} rounded-xl shadow-2xl mt-3 w-48 z-50`}>
+                                        {members.map((m) => (
+                                            <button
+                                                key={m.name}
+                                                onClick={() => scrollToMember(m.name)}
+                                                className={`w-full text-left px-4 py-2 transition-colors duration-200 rounded-lg ${dropdownHoverClass}`}
+                                            >
+                                                {m.name}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Ask Something Dropdown */}
+                            <div className="relative">
+                                <button onClick={() => { setAskDropdown(!askDropdown); setActiveContactDropdown(false); setContactDropdown(false); }} className="hover:opacity-70 transition-opacity">Ask Something</button>
+                                {askDropdown && (
+                                    <div className={`absolute top-full left-0 ${dropdownBgClass} rounded-xl shadow-2xl mt-3 w-64 p-3 z-50 text-center`}>
+                                        <p className="opacity-90">Don't ask them anything they are fools</p>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Contact Dropdown */}
+                            <div className="relative">
+                                <button onClick={() => { setContactDropdown(!contactDropdown); setActiveContactDropdown(false); setAskDropdown(false); }} className="hover:opacity-70 transition-opacity">Contact</button>
+                                {contactDropdown && (
+                                    <div className={`absolute top-full left-0 ${dropdownBgClass} rounded-xl shadow-2xl mt-3 w-72 p-3 z-50 text-center`}>
+                                        <p className="opacity-90">It will be your biggest mistake if you do</p>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        <button
+                            onClick={() => setTheme(isDark ? "light" : "dark")}
+                            className={`px-3 py-1 md:px-4 md:py-2 text-sm md:text-base rounded-full border transition duration-300 font-semibold ${isDark ? 'border-blue-400 text-blue-400 hover:bg-blue-400 hover:text-gray-900' : 'border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white'}`}
+                        >
+                            {isDark ? "Light Mode" : "Dark Mode"}
+                        </button>
+                    </div>
+
+                    {/* Intro Screen: Reduced font size for mobile */}
+                    {introVisible && (
+                        <div
+                            className={`fixed inset-0 flex flex-col items-center justify-center bg-gray-950 z-[100] transition-opacity duration-700 ${showLogo ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+                        >
+                            {/* Adjusted text size for mobile clarity */}
+                            <h1 className="text-5xl sm:text-7xl md:text-8xl font-black text-white tracking-widest">5 CANT MANS</h1>
+                        </div>
+                    )}
+
+                    {/* Horizontal Scroll Area (Member Cards): Increased mobile padding for less confusion */}
+                    {showLogo && (
+                        <div className="pt-24 flex items-start px-4 md:px-10 overflow-x-scroll space-x-4 md:space-x-8 no-scrollbar pb-10">
+                            {members.map((m, index) => (
+                                <div
+                                    key={index}
+                                    onClick={() => scrollToMember(m.name)}
+                                    // Adjusted min-width for better mobile viewing
+                                    className={`min-w-[240px] md:min-w-[300px] h-[380px] md:h-[450px] rounded-3xl flex flex-col items-center p-4 md:p-6 transition-all duration-300 cursor-pointer ${cardClass}`}
+                                >
+                                    <div className={`w-28 h-28 md:w-36 md:h-36 rounded-full border-4 ${isDark ? 'border-blue-400' : 'border-blue-600'} overflow-hidden mb-5 shadow-lg flex-shrink-0`}>
+                                        <img src={m.image} alt={m.name} className="w-full h-full object-cover" />
+                                    </div>
+                                    
+                                    <h2 className={`text-2xl md:text-3xl font-bold mb-2 ${accentTextClass}`}>{m.name}</h2>
+                                    <p className={`text-sm md:text-lg font-light text-center ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>{m.intro}</p>
+                                    
+                                    {/* Added indicator to show this links to the detail section */}
+                                    <div className="mt-auto pt-4 border-t border-dotted border-current w-full text-center">
+                                        <button className={`text-sm font-medium px-4 py-1 rounded-full flex items-center justify-center gap-2 mx-auto ${isDark ? 'bg-blue-500/20 text-blue-300 hover:bg-blue-500/40' : 'bg-blue-100 text-blue-700 hover:bg-blue-200'}`}>
+                                            View Full Profile 
+                                            <ArrowRightIcon className="w-4 h-4" /> 
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {/* Detail Sections: Mobile optimization for flex layout and padding */}
+                    <div className="mt-10 space-y-16 px-4 md:px-10 pb-20">
+                        {members.map((m) => (
+                            <div 
+                                key={m.name} 
+                                ref={el => sectionRefs.current[m.name] = el} 
+                                className={`w-full rounded-3xl p-6 md:p-10 flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-10 transition duration-300 ${cardClass}`}
+                            >
+                                <div className={`w-32 h-32 md:w-48 md:h-48 rounded-full border-8 ${isDark ? 'border-blue-400' : 'border-blue-600'} overflow-hidden flex-shrink-0 shadow-xl`}>
+                                    <img src={m.image} alt={m.name} className="w-full h-full object-cover" />
+                                </div>
+                                <div className="flex-1 text-center md:text-left">
+                                    <h2 className={`text-4xl md:text-5xl font-bold mb-2 md:mb-4 ${accentTextClass}`}>{m.name}</h2>
+                                    <p className={`text-lg md:text-xl font-semibold mb-4 md:mb-6 ${isDark ? 'text-blue-300' : 'text-blue-700'}`}>{m.intro}</p>
+                                    <p className={`mt-4 leading-relaxed text-base md:text-lg ${isDark ? 'text-gray-200' : 'text-gray-800'}`}>{m.fullInfo}</p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<GroupPortfolio />);
+    </script>
+</body>
+</html>
